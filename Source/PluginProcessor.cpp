@@ -257,7 +257,9 @@ void Vca1Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
             float peak = 0.0f;
             for (int ch = 0; ch < numCh; ++ch)
             {
-                float s = side.getSample (ch, i);
+                // Detektor-Eingang auf +36 dBFS begrenzen: ein einzelner Ausreisser (z. B. 1e30)
+                // wuerde sonst die Regelung sekundenlang zuziehen. Das Audiosignal selbst bleibt unberuehrt.
+                float s = juce::jlimit (-64.0f, 64.0f, side.getSample (ch, i));
                 if (hpfOn)
                     s = hpf.processSample (ch, s);
                 peak = juce::jmax (peak, std::abs (s));
@@ -273,6 +275,8 @@ void Vca1Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
                 else if (2.0f * over > -knee)
                     target = -slope * (over + knee * 0.5f) * (over + knee * 0.5f) / (2.0f * knee);
             }
+
+            target = juce::jmin (target, 60.0f);
 
             // Zeitverhalten
             envFast += (target > envFast ? aCoef : rCoef) * (target - envFast);

@@ -340,6 +340,7 @@ namespace
     void testAutoFade()
     {
         auto p = make (48000.0, 512);
+        setParam (*p, Vca1Processor::idCompIn, 0.0f);       // nur die Blende messen, nicht die Regelung
         setParam (*p, Vca1Processor::idFadeRate, 1.0f);
         setParam (*p, Vca1Processor::idAutoFade, 1.0f);
         auto b = sine (2, 96000, 48000.0, 1000.0, 0.5f);
