@@ -26,7 +26,7 @@ jobs:
           - name: windows
             os: windows-latest
           - name: macos
-            os: macos-14
+            os: macos-latest
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -105,7 +105,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
+    # laeuft auch, wenn ein Betriebssystem nicht gebaut werden konnte; es fehlen dann nur dessen Dateien
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.release_version != ''
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -118,9 +119,12 @@ jobs:
         run: |
           mkdir release
           for os in linux windows macos; do
-            (cd "artifacts/thisismade-VCA-1-$os-vst3" && zip -qr "../../release/thisismade-VCA-1-${{ inputs.release_version }}-$os-vst3.zip" .)
+            if [ -d "artifacts/thisismade-VCA-1-$os-vst3" ]; then
+              (cd "artifacts/thisismade-VCA-1-$os-vst3" && zip -qr "../../release/thisismade-VCA-1-${{ inputs.release_version }}-$os-vst3.zip" .)
+            fi
           done
-          cp artifacts/thisismade-VCA-1-ubuntu-deb/*.deb artifacts/thisismade-VCA-1-macos-pkg/*.pkg release/
+          cp artifacts/thisismade-VCA-1-ubuntu-deb/*.deb release/
+          cp artifacts/thisismade-VCA-1-macos-pkg/*.pkg release/ 2>/dev/null || echo "kein macOS-Installer in diesem Lauf"
           ls -la release
       - name: Release anlegen
         env:
