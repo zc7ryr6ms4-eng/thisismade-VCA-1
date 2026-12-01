@@ -86,5 +86,7 @@ Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
 
 ## Lizenz
 
-Noch keine Lizenzdatei. JUCE 8 steht unter AGPLv3 oder einer kommerziellen JUCE-Lizenz;
-ein öffentlich verteiltes Plugin muss zu einer der beiden passen.
+Der Quellcode von thisismade VCA-1 steht unter der [BSD-3-Clause-Lizenz](LICENSE).
+
+Das Plugin wird mit JUCE 8 gebaut. JUCE selbst steht unter AGPLv3 oder einer kommerziellen JUCE-Lizenz;
+für die fertig gebauten Plugin-Dateien gelten deshalb zusätzlich die Bedingungen von JUCE.
