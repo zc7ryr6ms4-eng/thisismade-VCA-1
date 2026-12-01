@@ -187,6 +187,7 @@ Vca1Editor::Vca1Editor (Vca1Processor& p) : AudioProcessorEditor (&p), proc (p)
     auto setupToggle = [this] (juce::TextButton& b, const char* paramId, std::unique_ptr<ButtonAttachment>& att)
     {
         b.setClickingTogglesState (true);
+        b.onStateChange = [this, &b] { if (b.isDown()) proc.undoManager.beginNewTransaction(); };
         addAndMakeVisible (b);
         att = std::make_unique<ButtonAttachment> (proc.apvts, paramId, b);
     };
@@ -244,6 +245,7 @@ void Vca1Editor::addKnob (const juce::String& paramId, const juce::String& label
     k->slider->setPopupDisplayEnabled (true, true, this);
     k->slider->setTitle (label.substring (4));
     k->slider->onValueChange = [this, cell] { repaint (cell); };
+    k->slider->onDragStart = [this] { proc.undoManager.beginNewTransaction(); };
     addAndMakeVisible (*k->slider);
     k->attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, paramId, *k->slider);
 
@@ -383,12 +385,12 @@ void Vca1Editor::showPresetMenu()
                         [safe] (int result)
                         {
                             if (safe != nullptr && result > 0)
-                                safe->proc.setCurrentProgram (result - 1);
+                                safe->proc.loadPreset (result - 1);
                         });
 }
 
 void Vca1Editor::stepPreset (int delta)
 {
     const int n = proc.getNumPrograms();
-    proc.setCurrentProgram ((proc.getCurrentProgram() + delta + n) % n);
+    proc.loadPreset ((proc.getCurrentProgram() + delta + n) % n);
 }

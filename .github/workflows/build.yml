@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main, vca-1-plugin]
+    branches: [main, audio-checks]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -41,7 +41,7 @@ jobs:
 
       - name: Konfigurieren (Linux)
         if: runner.os == 'Linux'
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCA1_BUILD_TESTS=ON
 
       - name: Konfigurieren (Windows)
         if: runner.os == 'Windows'
@@ -53,6 +53,12 @@ jobs:
 
       - name: Bauen
         run: cmake --build build --config Release --parallel 4
+
+      - name: Signaltests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a build/vca1_tests_artefacts/Release/vca1_tests
 
       - name: Plugin mit pluginval pruefen
         if: runner.os == 'Linux'

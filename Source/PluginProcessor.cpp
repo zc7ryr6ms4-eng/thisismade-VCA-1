@@ -129,6 +129,19 @@ void Vca1Processor::prepareToPlay (double sampleRate, int samplesPerBlock)
     updateOversampling (juce::roundToInt (pOversampling->load()));
 }
 
+void Vca1Processor::reset()
+{
+    envFast = envSlow = 0.0f;
+    for (auto& f : scFilter)
+        f.reset();
+    for (size_t i = 0; i < 2; ++i)
+    {
+        if (osMain[i] != nullptr) osMain[i]->reset();
+        if (osSide[i] != nullptr) osSide[i]->reset();
+    }
+    meterGr.store (0.0f, std::memory_order_relaxed);
+}
+
 void Vca1Processor::updateOversampling (int index)
 {
     index = juce::jlimit (0, 2, index);
@@ -178,9 +191,10 @@ void Vca1Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     const float knee = kneeDb[ratioIdx];
 
     const float aCoef = coef (attackMs[attackIdx] * 0.001f, fs);
-    const float rCoef = coef (autoRelease ? autoFastRelease : releaseSec[releaseIdx], fs);
+    // Ist der Kompressor ausgeschaltet, klingt die Regelung zuegig (50 ms) auf 0 dB aus.
+    const float rCoef = coef (! compIn ? 0.05f : (autoRelease ? autoFastRelease : releaseSec[releaseIdx]), fs);
     const float slowUp = coef (autoSlowCharge, fs);
-    const float slowDown = coef (autoSlowRelease, fs);
+    const float slowDown = coef (compIn ? autoSlowRelease : 0.05f, fs);
 
     const float hpfHz = pScHpf->load();
     const bool hpfOn = hpfHz >= 20.0f;
@@ -193,6 +207,22 @@ void Vca1Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
 
     const float fadeTarget = pAutoFade->load() > 0.5f ? 0.0f : 1.0f;
     const float fadeStep = 1.0f / (juce::jmax (0.1f, pFadeRate->load()) * (float) baseSampleRate);
+
+    // Ungueltige Werte (NaN/Inf) vom Eingang entfernen: sie wuerden sonst die Filter
+    // und die Regelung dauerhaft vergiften.
+    auto sanitise = [] (juce::AudioBuffer<float>& b)
+    {
+        for (int ch = 0; ch < b.getNumChannels(); ++ch)
+        {
+            auto* d = b.getWritePointer (ch);
+            for (int i = 0; i < b.getNumSamples(); ++i)
+                if (! std::isfinite (d[i]))
+                    d[i] = 0.0f;
+        }
+    };
+    sanitise (mainBuf);
+    if (extSc)
+        sanitise (sideBuf);
 
     float grPeak = 0.0f;
 
@@ -246,10 +276,14 @@ void Vca1Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
 
             // Zeitverhalten
             envFast += (target > envFast ? aCoef : rCoef) * (target - envFast);
+            if (! std::isfinite (envFast) || (target == 0.0f && envFast < 1.0e-5f))
+                envFast = 0.0f;
             float gr = envFast;
             if (autoRelease)
             {
                 envSlow += (target > envSlow ? slowUp : slowDown) * (target - envSlow);
+                if (! std::isfinite (envSlow) || (target == 0.0f && envSlow < 1.0e-5f))
+                    envSlow = 0.0f;
                 gr = juce::jmax (envFast, envSlow);
             }
             else
@@ -302,6 +336,14 @@ const juce::String Vca1Processor::getProgramName (int index)
 }
 
 void Vca1Processor::setCurrentProgram (int index)
+{
+    // Hosts melden beim Laden einer Sitzung oft das aktuelle Programm erneut.
+    // Das darf die gespeicherten Einstellungen nicht mit Preset-Werten ueberschreiben.
+    if (index != currentProgram)
+        loadPreset (index);
+}
+
+void Vca1Processor::loadPreset (int index)
 {
     if (! juce::isPositiveAndBelow (index, vca1NumPresets))
         return;

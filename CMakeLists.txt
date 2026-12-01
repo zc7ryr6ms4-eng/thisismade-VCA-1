@@ -47,3 +47,22 @@ target_link_libraries(thisismadeVCA1
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Signaltests (ohne Host): cmake -B build -DVCA1_BUILD_TESTS=ON && cmake --build build --target vca1_tests
+option(VCA1_BUILD_TESTS "Signaltests bauen" OFF)
+if(VCA1_BUILD_TESTS)
+    juce_add_console_app(vca1_tests PRODUCT_NAME "vca1_tests")
+    target_sources(vca1_tests PRIVATE
+        tests/Tests.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp)
+    target_compile_definitions(vca1_tests PRIVATE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0)
+    target_link_libraries(vca1_tests
+        PRIVATE
+            juce::juce_audio_utils
+            juce::juce_dsp
+        PUBLIC
+            juce::juce_recommended_config_flags)
+endif()

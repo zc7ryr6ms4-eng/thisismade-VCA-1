@@ -29,6 +29,7 @@ public:
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
+    void reset() override;
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
@@ -44,6 +45,8 @@ public:
     int getNumPrograms() override;
     int getCurrentProgram() override { return currentProgram; }
     void setCurrentProgram (int index) override;
+    /** Laedt ein Werkspreset, auch wenn es schon gewaehlt ist (setzt Aenderungen zurueck). */
+    void loadPreset (int index);
     const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
 
