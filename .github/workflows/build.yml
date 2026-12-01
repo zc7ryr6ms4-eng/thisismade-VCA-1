@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main, vca-1-plugin]
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -10,6 +10,9 @@ on:
         description: "Release veroeffentlichen, z. B. 1.0.0 (leer = nur bauen)"
         required: false
         default: ""
+
+env:
+  VCA1_VERSION: ${{ inputs.release_version || '1.0.1' }}
 
 concurrency:
   group: build-${{ github.ref }}
@@ -41,7 +44,7 @@ jobs:
 
       - name: Konfigurieren (Linux)
         if: runner.os == 'Linux'
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCA1_BUILD_TESTS=ON
 
       - name: Konfigurieren (Windows)
         if: runner.os == 'Windows'
@@ -53,6 +56,12 @@ jobs:
 
       - name: Bauen
         run: cmake --build build --config Release --parallel 4
+
+      - name: Signaltests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a build/vca1_tests_artefacts/Release/vca1_tests
 
       - name: Plugin mit pluginval pruefen
         if: runner.os == 'Linux'
@@ -66,7 +75,7 @@ jobs:
       - name: Debian-Paket bauen und pruefen
         if: runner.os == 'Linux'
         run: |
-          packaging/build-deb.sh 1.0.0
+          packaging/build-deb.sh "$VCA1_VERSION"
           dpkg-deb --info dist/*.deb
           dpkg-deb --contents dist/*.deb
           sudo apt-get install -y ./dist/*.deb
@@ -83,7 +92,7 @@ jobs:
       - name: macOS-Installer bauen und pruefen
         if: runner.os == 'macOS'
         run: |
-          packaging/build-macos.sh 1.0.0
+          packaging/build-macos.sh "$VCA1_VERSION"
           pkgutil --payload-files dist/*.pkg | head -20
           lipo -archs "build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3/Contents/MacOS/thisismade VCA-1"
           sudo installer -pkg dist/*.pkg -target /
