@@ -2,8 +2,18 @@ name: build
 
 on:
   push:
+    branches: [main, vca-1-plugin]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Release veroeffentlichen, z. B. 1.0.0 (leer = nur bauen)"
+        required: false
+        default: ""
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -93,3 +103,30 @@ jobs:
           name: thisismade-VCA-1-${{ matrix.name }}-vst3
           path: build/thisismadeVCA1_artefacts/Release/VST3
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Dateien packen
+        run: |
+          mkdir release
+          for os in linux windows macos; do
+            (cd "artifacts/thisismade-VCA-1-$os-vst3" && zip -qr "../../release/thisismade-VCA-1-${{ inputs.release_version }}-$os-vst3.zip" .)
+          done
+          cp artifacts/thisismade-VCA-1-ubuntu-deb/*.deb artifacts/thisismade-VCA-1-macos-pkg/*.pkg release/
+          ls -la release
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ inputs.release_version }}" release/* \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "thisismade VCA-1 ${{ inputs.release_version }}" \
+            --notes "VST3 fuer Linux, Windows und macOS, Debian-Paket fuer Ubuntu und macOS-Installer (.pkg)."
