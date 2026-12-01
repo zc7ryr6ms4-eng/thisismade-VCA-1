@@ -44,6 +44,15 @@ jobs:
       - name: Bauen
         run: cmake --build build --config Release --parallel 4
 
+      - name: Plugin mit pluginval pruefen
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
+          unzip -q pluginval.zip
+          xvfb-run -a ./pluginval --strictness-level 5 --validate-in-process \
+            --validate "build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3"
+
       - name: Debian-Paket bauen und pruefen
         if: runner.os == 'Linux'
         run: |
@@ -59,6 +68,23 @@ jobs:
         with:
           name: thisismade-VCA-1-ubuntu-deb
           path: dist/*.deb
+          if-no-files-found: error
+
+      - name: macOS-Installer bauen und pruefen
+        if: runner.os == 'macOS'
+        run: |
+          packaging/build-macos.sh 1.0.0
+          pkgutil --payload-files dist/*.pkg | head -20
+          lipo -archs "build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3/Contents/MacOS/thisismade VCA-1"
+          sudo installer -pkg dist/*.pkg -target /
+          test -d "/Library/Audio/Plug-Ins/VST3/thisismade VCA-1.vst3"
+
+      - name: macOS-Installer hochladen
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thisismade-VCA-1-macos-pkg
+          path: dist/*.pkg
           if-no-files-found: error
 
       - name: VST3 hochladen

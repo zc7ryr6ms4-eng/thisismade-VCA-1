@@ -46,7 +46,7 @@ bestimmten Geräts. Zeitkonstanten des Auto-Release, Kniebreiten und Presets sin
 | `Source/PluginEditor.*` | Oberfläche (700 × 700), VU-Meter, Regler, Tasten |
 | `Source/Presets.h` | Werkspresets |
 | `tools/preview.py` | erzeugt das Vorschaubild |
-| `packaging/build-deb.sh` | baut das Debian-Paket |
+| `packaging/build-deb.sh`, `packaging/build-macos.sh` | bauen Debian-Paket und macOS-Installer |
 | `.github/workflows/build.yml` | baut das VST3 für Linux, Windows und macOS |
 
 ## Bauen
@@ -71,9 +71,13 @@ Fertige Builds: unter **Actions** den letzten Lauf öffnen und das Artefakt für
 | Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_1.0.0_amd64.deb` → `/usr/lib/vst3` |
 | Linux ohne Paket | `thisismade-VCA-1-linux-vst3` | Ordner `thisismade VCA-1.vst3` nach `~/.vst3/` kopieren |
 | Windows | `thisismade-VCA-1-windows-vst3` | nach `C:\Program Files\Common Files\VST3` kopieren |
-| macOS | `thisismade-VCA-1-macos-vst3` | nach `/Library/Audio/Plug-Ins/VST3` kopieren (nicht signiert) |
+| macOS (Intel + Apple Silicon) | `thisismade-VCA-1-macos-pkg` | `.pkg` doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` |
+| macOS ohne Installer | `thisismade-VCA-1-macos-vst3` | nach `/Library/Audio/Plug-Ins/VST3` kopieren |
 
-Das Debian-Paket baut `packaging/build-deb.sh` aus dem fertigen VST3.
+Das Debian-Paket baut `packaging/build-deb.sh`, den macOS-Installer `packaging/build-macos.sh`, jeweils aus dem fertigen VST3.
+
+macOS: Das Plugin ist ad hoc signiert, aber nicht von Apple notarisiert. Blockiert macOS den Installer:
+Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
 
 ## Lizenz
 
