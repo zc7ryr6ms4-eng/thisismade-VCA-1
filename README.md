@@ -1,2 +1,81 @@
-# thisismade-VCA-1
-VCA Voltage-Controlled Amplifier - Style Bus Compressor 
+# thisismade VCA-1
+
+Ein **Stereo-Bus-Kompressor im VCA-Stil** als **VST3**-Plugin, gebaut mit **JUCE 8** (C++17).
+Bedienung und Wertebereiche orientieren sich am klassischen Konsolen-Bus-Kompressor der 1980er
+(G-Bus-Prinzip), das Aussehen am thisismade-Design von CLA-1 und CDP-2.
+
+![thisismade VCA-1 – Oberfläche](data/thisismade-VCA-1.png)
+
+*Vorschau der Oberfläche mit denselben Maßen und Farben wie im Plugin-Code, erzeugt mit
+`tools/preview.py` – kein Screenshot des laufenden Plugins.*
+
+## Bedienung
+
+| Element | Funktion |
+|---|---|
+| **01 THRESHOLD** −20 … +20 dB | Einsatzpunkt. 0 dB am Regler entspricht −18 dBFS. |
+| **02 MAKEUP** 0 … +20 dB | Aufholverstärkung hinter der Regelung. |
+| **03 ATTACK** | 0.1 / 0.3 / 1 / 3 / 10 / 20 / 30 ms |
+| **04 RELEASE** | 0.1 / 0.3 / 0.4 / 0.6 / 0.8 / 1.2 s / Auto (zweistufig, programmabhängig) |
+| **05 RATIO** | 1.5 / 2 / 3 / 4 / 10 / 20 / X (X = 100:1). Das Knie wird mit steigender Ratio härter. |
+| **06 COMPRESSOR in** | Kompressor ein/aus (Auto Fade bleibt aktiv). |
+| **07 S/C HPF** off … 185 Hz | Hochpass (12 dB/Okt.) im Sidechain, damit Bässe weniger pumpen. |
+| **08 MIX** dry … wet | Parallelkompression. |
+| **09 OVERSAMPLING** off / 2x / 4x | Rechnet intern mit höherer Abtastrate; die Latenz wird dem Host gemeldet. |
+| **10 SIDECHAIN external s/c** | Regelung über den Sidechain-Eingang des Plugins. |
+| **11 FADE RATE** 1 … 60 s, **12 AUTO FADE** | Blendet den Ausgang in der gewählten Zeit aus und wieder ein. |
+| **VU-Meter** | Gain Reduction 0 … 20 dB als Zeiger und als Zahl. |
+| **undo / redo, a / b, Presets** | Schritte zurück/vor, zwei Einstellungen vergleichen, 15 Werkspresets. |
+
+Doppelklick auf einen Regler setzt ihn zurück.
+
+## Technik
+
+- Feed-forward-Regelung im dB-Bereich, Spitzenwert-Detektor über den lauteren Kanal (stereo gekoppelt)
+- Kennlinie mit weichem Knie (12 dB bei 1.5:1 bis 1 dB bei X)
+- Auto-Release: schnelle Stufe (0,15 s) und langsame Stufe (lädt in 0,4 s, erholt sich in 2 s)
+- Oversampling mit Polyphasen-IIR-Halbbandfiltern (`juce::dsp::Oversampling`)
+- Mono und Stereo, optionaler Sidechain-Bus
+
+Das ist eine eigene digitale Umsetzung des Prinzips, **keine Schaltungsemulation** eines
+bestimmten Geräts. Zeitkonstanten des Auto-Release, Kniebreiten und Presets sind eigene Festlegungen.
+
+| Datei | Inhalt |
+|---|---|
+| `Source/PluginProcessor.*` | Parameter, Regelung, Oversampling, Presets, Zustand |
+| `Source/PluginEditor.*` | Oberfläche (700 × 700), VU-Meter, Regler, Tasten |
+| `Source/Presets.h` | Werkspresets |
+| `tools/preview.py` | erzeugt das Vorschaubild |
+| `packaging/build-deb.sh` | baut das Debian-Paket |
+| `.github/workflows/build.yml` | baut das VST3 für Linux, Windows und macOS |
+
+## Bauen
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+JUCE 8.0.6 wird dabei automatisch geladen. Das Plugin liegt danach unter
+`build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3`.
+
+Linux braucht vorher:
+`sudo apt install libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libfreetype-dev libfontconfig1-dev`
+
+## Installieren
+
+Fertige Builds: unter **Actions** den letzten Lauf öffnen und das Artefakt für dein System laden.
+
+| System | Artefakt | Installation |
+|---|---|---|
+| Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_1.0.0_amd64.deb` → `/usr/lib/vst3` |
+| Linux ohne Paket | `thisismade-VCA-1-linux-vst3` | Ordner `thisismade VCA-1.vst3` nach `~/.vst3/` kopieren |
+| Windows | `thisismade-VCA-1-windows-vst3` | nach `C:\Program Files\Common Files\VST3` kopieren |
+| macOS | `thisismade-VCA-1-macos-vst3` | nach `/Library/Audio/Plug-Ins/VST3` kopieren (nicht signiert) |
+
+Das Debian-Paket baut `packaging/build-deb.sh` aus dem fertigen VST3.
+
+## Lizenz
+
+Noch keine Lizenzdatei. JUCE 8 steht unter AGPLv3 oder einer kommerziellen JUCE-Lizenz;
+ein öffentlich verteiltes Plugin muss zu einer der beiden passen.
