@@ -49,6 +49,7 @@ bestimmten Geräts. Zeitkonstanten des Auto-Release, Kniebreiten und Presets sin
 | `Source/PluginProcessor.*` | Parameter, Regelung, Oversampling, Presets, Zustand |
 | `Source/PluginEditor.*` | Oberfläche (700 × 700), VU-Meter, Regler, Tasten |
 | `Source/Presets.h` | Werkspresets |
+| `tests/Tests.cpp` | 46 Signalprüfungen (Kennlinie, Zeiten, Oversampling, Sidechain, Zustand) |
 | `tools/preview.py` | erzeugt das Vorschaubild |
 | `packaging/build-deb.sh`, `packaging/build-macos.sh` | bauen Debian-Paket und macOS-Installer |
 | `.github/workflows/build.yml` | baut das VST3 für Linux, Windows und macOS |
@@ -68,11 +69,11 @@ Linux braucht vorher:
 
 ## Installieren
 
-Fertige Builds: unter **Actions** den letzten Lauf öffnen und das Artefakt für dein System laden.
+Fertige Dateien liegen unter [**Releases**](../../releases/latest); Zwischenstände als Artefakte unter **Actions**.
 
 | System | Artefakt | Installation |
 |---|---|---|
-| Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_1.0.0_amd64.deb` → `/usr/lib/vst3` |
+| Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_*_amd64.deb` → `/usr/lib/vst3` |
 | Linux ohne Paket | `thisismade-VCA-1-linux-vst3` | Ordner `thisismade VCA-1.vst3` nach `~/.vst3/` kopieren |
 | Windows | `thisismade-VCA-1-windows-vst3` | nach `C:\Program Files\Common Files\VST3` kopieren |
 | macOS (Intel + Apple Silicon) | `thisismade-VCA-1-macos-pkg` | `.pkg` doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` |
