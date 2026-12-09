@@ -1,6 +1,6 @@
 # thisismade VCA-1
 
-Ein **Stereo-Bus-Kompressor im VCA-Stil** als **VST3**-Plugin, gebaut mit **JUCE 8** (C++17).
+Ein **Stereo-Bus-Kompressor im VCA-Stil** als **VST3**- und **CLAP**-Plugin, gebaut mit **JUCE 8** (C++17).
 Bedienung und Wertebereiche orientieren sich am klassischen Konsolen-Bus-Kompressor der 1980er
 (G-Bus-Prinzip), das Aussehen am thisismade-Design von CLA-1 und CDP-2.
 
@@ -52,7 +52,7 @@ bestimmten Geräts. Zeitkonstanten des Auto-Release, Kniebreiten und Presets sin
 | `tests/Tests.cpp` | 46 Signalprüfungen (Kennlinie, Zeiten, Oversampling, Sidechain, Zustand) |
 | `tools/preview.py` | erzeugt das Vorschaubild |
 | `packaging/build-deb.sh`, `packaging/build-macos.sh` | bauen Debian-Paket und macOS-Installer |
-| `.github/workflows/build.yml` | baut das VST3 für Linux, Windows und macOS |
+| `.github/workflows/build.yml` | baut VST3 und CLAP für Linux, Windows und macOS |
 
 ## Bauen
 
@@ -61,8 +61,10 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-JUCE 8.0.6 wird dabei automatisch geladen. Das Plugin liegt danach unter
-`build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3`.
+JUCE 8.0.6 und die [clap-juce-extensions](https://github.com/free-audio/clap-juce-extensions) (für CLAP) werden
+dabei automatisch geladen. Die Plugins liegen danach unter
+`build/thisismadeVCA1_artefacts/Release/VST3/thisismade VCA-1.vst3` und
+`build/thisismadeVCA1_artefacts/Release/CLAP/thisismade VCA-1.clap`.
 
 Linux braucht vorher:
 `sudo apt install libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libfreetype-dev libfontconfig1-dev`
@@ -73,13 +75,13 @@ Fertige Dateien liegen unter [**Releases**](../../releases/latest); Zwischenstä
 
 | System | Artefakt | Installation |
 |---|---|---|
-| Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_*_amd64.deb` → `/usr/lib/vst3` |
-| Linux ohne Paket | `thisismade-VCA-1-linux-vst3` | Ordner `thisismade VCA-1.vst3` nach `~/.vst3/` kopieren |
-| Windows | `thisismade-VCA-1-windows-vst3` | nach `C:\Program Files\Common Files\VST3` kopieren |
-| macOS (Intel + Apple Silicon) | `thisismade-VCA-1-macos-pkg` | `.pkg` doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` |
-| macOS ohne Installer | `thisismade-VCA-1-macos-vst3` | nach `/Library/Audio/Plug-Ins/VST3` kopieren |
+| Ubuntu / Debian | `thisismade-VCA-1-ubuntu-deb` | `sudo apt install ./thisismade-vca-1_*_amd64.deb` → `/usr/lib/vst3` und `/usr/lib/clap` |
+| Linux ohne Paket | `thisismade-VCA-1-linux-vst3`, `thisismade-VCA-1-linux-clap` | Ordner `thisismade VCA-1.vst3` nach `~/.vst3/`, Datei `thisismade VCA-1.clap` nach `~/.clap/` kopieren |
+| Windows | `thisismade-VCA-1-windows-vst3`, `thisismade-VCA-1-windows-clap` | nach `C:\Program Files\Common Files\VST3` bzw. `C:\Program Files\Common Files\CLAP` kopieren |
+| macOS (Intel + Apple Silicon) | `thisismade-VCA-1-macos-pkg` | `.pkg` doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
+| macOS ohne Installer | `thisismade-VCA-1-macos-vst3`, `thisismade-VCA-1-macos-clap` | nach `/Library/Audio/Plug-Ins/VST3` bzw. `/Library/Audio/Plug-Ins/CLAP` kopieren |
 
-Das Debian-Paket baut `packaging/build-deb.sh`, den macOS-Installer `packaging/build-macos.sh`, jeweils aus dem fertigen VST3.
+Das Debian-Paket baut `packaging/build-deb.sh`, den macOS-Installer `packaging/build-macos.sh`, jeweils aus dem fertigen VST3 und CLAP.
 
 macOS: Das Plugin ist ad hoc signiert, aber nicht von Apple notarisiert. Blockiert macOS den Installer:
 Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“.
