@@ -77,7 +77,7 @@ jobs:
       - name: CLAP mit clap-validator pruefen
         if: runner.os == 'Linux'
         run: |
-          cargo install --locked --git https://github.com/free-audio/clap-validator --tag 0.3.2 clap-validator
+          cargo install --git https://github.com/free-audio/clap-validator --tag 0.3.2 clap-validator
           xvfb-run -a clap-validator validate --only-failed \
             "build/thisismadeVCA1_artefacts/Release/CLAP/thisismade VCA-1.clap"
 
